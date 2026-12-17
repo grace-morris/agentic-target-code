@@ -29,6 +29,7 @@ create table monster (
     is_public boolean not null default false,
     creator_username varchar(255) not null,
     created_at timestamp default current_timestamp,
+    -- how many legendary actions this monster type gets per round (0 for most monsters)
     legendary_actions int not null default 0,
     foreign key (creator_username) references users(username) on delete cascade
 );
@@ -70,8 +71,12 @@ create table encounter_monster (
     encounter_id int not null,
     monster_id int not null,
     current_health int not null,
+    -- turn order for this monster in this encounter (higher goes first)
     initiative int not null default 0,
+    -- whether this monster has used its reaction this round; reset on "next round"
     used_reaction boolean not null default false,
+    -- how many of this monster's legendary actions have been used this round;
+    -- reset to 0 on "next round", capped by monster.legendary_actions
     legendary_actions_used int not null default 0,
     foreign key (encounter_id) references encounter(id) on delete cascade,
     foreign key (monster_id) references monster(id) on delete cascade
@@ -85,7 +90,9 @@ create table encounter_player_character (
     encounter_id int not null,
     player_character_id int not null,
     current_health int not null,
+    -- turn order for this character in this encounter (higher goes first)
     initiative int not null default 0,
+    -- whether this character has used its reaction this round; reset on "next round"
     used_reaction boolean not null default false,
     foreign key (encounter_id) references encounter(id) on delete cascade,
     foreign key (player_character_id) references player_character(id) on delete cascade
